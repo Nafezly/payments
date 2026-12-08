@@ -315,8 +315,12 @@ return [
     * Portal docs: https://app.fawaterk.com/documentation
     * Staging API: https://staging.fawaterk.com
     * Production API: https://app.fawaterk.com
-    * FawaterakPayment: Hosted invoice link (createInvoiceLink) or direct gateway (invoiceInitPay)
-    * Webhook hash uses FAWATERAK_VENDOR_KEY (HMAC SHA256)
+    * Classes:
+    *   FawaterakPayment       — hosted (createInvoiceLink) or generic invoiceInitPay
+    *   FawaterakFawryPayment  — method 3 (Fawry)
+    *   FawaterakWalletPayment — method 4 (mobile wallets: Vodafone/Orange/Etisalat/banks)
+    *   FawaterakAmanPayment   — method 12 (Aman)
+    * Webhook hash accepts FAWATERAK_API_KEY or FAWATERAK_VENDOR_KEY (HMAC SHA256)
     * For JSON webhooks, use a URL containing "_json" (ex: /payments/verify/fawaterak_json)
     */
     'FAWATERAK_API_KEY'=>env('FAWATERAK_API_KEY'),
@@ -324,7 +328,9 @@ return [
     'FAWATERAK_BASE_URL'=>env('FAWATERAK_BASE_URL','https://staging.fawaterk.com'),
     'FAWATERAK_CURRENCY'=>env('FAWATERAK_CURRENCY','EGP'),
     'FAWATERAK_WEBHOOK_URL'=>env('FAWATERAK_WEBHOOK_URL'),
-    'FAWATERAK_PAYMENT_METHOD_ID'=>env('FAWATERAK_PAYMENT_METHOD_ID'), // optional: 2=Visa/MC, 3=Fawry, 4=Meeza
+    'FAWATERAK_PAYMENT_METHOD_ID'=>env('FAWATERAK_PAYMENT_METHOD_ID', 3), // Fawry
+    'FAWATERAK_WALLET_PAYMENT_METHOD_ID'=>env('FAWATERAK_WALLET_PAYMENT_METHOD_ID', 4), // Meeza / mobile wallets
+    'FAWATERAK_AMAN_PAYMENT_METHOD_ID'=>env('FAWATERAK_AMAN_PAYMENT_METHOD_ID', 12), // Aman
 
     # N-GENIUS (Network International hosted checkout)
     'NGENIUS_API_KEY'=>env('NGENIUS_API_KEY'),

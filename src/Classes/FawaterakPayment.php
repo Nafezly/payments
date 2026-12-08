@@ -74,6 +74,11 @@ class FawaterakPayment extends BaseController implements PaymentInterface
             }
 
             $payload['lang'] = $this->resolveLang();
+
+            $mobileWalletNumber = $this->resolveMobileWalletNumber();
+            if ($mobileWalletNumber !== null) {
+                $payload['mobileWalletNumber'] = $mobileWalletNumber;
+            }
         }
 
         $response = $this->apiRequest('POST', $endpoint, $payload);
@@ -321,6 +326,29 @@ class FawaterakPayment extends BaseController implements PaymentInterface
         }
 
         return null;
+    }
+
+    /**
+     * Meeza / mobile wallets accept an optional wallet MSISDN.
+     * Prefer explicit source.mobileWalletNumber, otherwise fall back to user phone.
+     */
+    protected function resolveMobileWalletNumber(): ?string
+    {
+        $raw = null;
+
+        if (is_array($this->source) && array_key_exists('mobileWalletNumber', $this->source)) {
+            $raw = $this->source['mobileWalletNumber'];
+        } elseif (is_array($this->source) && !empty($this->source['use_phone_as_mobile_wallet']) && $this->user_phone) {
+            $raw = $this->user_phone;
+        }
+
+        if ($raw === null || $raw === '') {
+            return null;
+        }
+
+        $digits = preg_replace('/\D+/', '', (string) $raw);
+
+        return $digits !== '' ? $digits : null;
     }
 
     protected function rememberInvoiceMapping(string $merchantReference, int $invoiceId, string $invoiceKey): void
